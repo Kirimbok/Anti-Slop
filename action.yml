@@ -1,0 +1,80 @@
+name: "Anti-Slop"
+description: "Проверяет код, сгенерированный ИИ, на типичные ошибки: SQL-инъекции, транзакции, секреты, проглоченные исключения. Анализирует только изменённые строки PR."
+author: "Anti-Slop"
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  fail-on:
+    description: "Минимальная серьёзность, при которой проверка падает: low, medium, high, critical"
+    required: false
+    default: "high"
+  warn-only:
+    description: "true — только показывать находки, не блокировать PR"
+    required: false
+    default: "false"
+  ignore:
+    description: "Правила через запятую, которые отключить, например SLOP003,SLOP006"
+    required: false
+    default: ""
+  config:
+    description: "Путь к .antislop.json (по умолчанию ищется в корне репозитория)"
+    required: false
+    default: ""
+  path:
+    description: "Что проверять, если действие запущено не на pull request (файл или каталог)"
+    required: false
+    default: "."
+  python-version:
+    description: "Версия Python для запуска анализатора"
+    required: false
+    default: "3.12"
+
+outputs:
+  exit-code:
+    description: "Код возврата анализатора: 0 — чисто, 1 — найдены блокирующие проблемы, 2 — ошибка конфигурации"
+    value: ${{ steps.run.outputs.exit_code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Установить Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Получить базовую ветку PR
+      if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
+      shell: bash
+      env:
+        BASE_REF: ${{ github.base_ref }}
+      run: git fetch --no-tags --depth=1 origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+
+    - name: Анти-Слоп
+      id: run
+      shell: bash
+      env:
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_WARN_ONLY: ${{ inputs.warn-only }}
+        IN_IGNORE: ${{ inputs.ignore }}
+        IN_CONFIG: ${{ inputs.config }}
+        IN_PATH: ${{ inputs.path }}
+        EVENT_NAME: ${{ github.event_name }}
+        BASE_REF: ${{ github.base_ref }}
+      run: |
+        args=(--format github --fail-on "$IN_FAIL_ON")
+        if [ "$IN_WARN_ONLY" = "true" ]; then args+=(--warn-only); fi
+        if [ -n "$IN_IGNORE" ]; then args+=(--ignore "$IN_IGNORE"); fi
+        if [ -n "$IN_CONFIG" ]; then args+=(--config "$IN_CONFIG"); fi
+        if [ "$EVENT_NAME" = "pull_request" ] || [ "$EVENT_NAME" = "pull_request_target" ]; then
+          args+=(--base "origin/${BASE_REF}" --root .)
+        else
+          args+=("$IN_PATH")
+        fi
+        set +e
+        python "$GITHUB_ACTION_PATH/analyzer.py" "${args[@]}"
+        code=$?
+        set -e
+        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+        exit $code
