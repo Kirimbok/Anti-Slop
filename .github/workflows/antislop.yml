@@ -1,0 +1,16 @@
+name: Anti-Slop
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  antislop:
+    name: antislop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          fail-on: high

@@ -15,12 +15,3 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -v
-
-  self-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./
-        with:
-          path: analyzer.py
-          warn-only: "true"
