@@ -91,7 +91,8 @@
       - YAML валиден (проверено через PyYAML); реальный запуск в GitHub Actions ещё НЕ делался
 - [x] Пример для клиента: `docs/antislop-workflow.example.yml` (uses: Kirimbok/Anti-Slop@v1)
 - [x] CI самого проекта: `.github/workflows/test.yml` (unittest + self-check через `uses: ./`)
-- [ ] Создать публичный GitHub-репозиторий, запушить, поставить тег `v1`, прогнать Action на настоящем PR
+- [x] Репозиторий https://github.com/Kirimbok/Anti-Slop создан, код запушен, тег `v1` поставлен (06.12.2026)
+- [~] Прогон Action на настоящем PR: ветка `test/bad-code` (`demo/bad_example.py` с заведомо плохим кодом) запушена; PR нужно открыть вручную и посмотреть вкладку Actions. Ожидаем аннотации SLOP007, SLOP013, SLOP014, SLOP001, SLOP012. Результат записать сюда
 - [ ] Постинг комментария-сводки в PR (нужен `GITHUB_TOKEN`, `pull-requests: write`) — аннотации уже работают без токена
 - [ ] README для клиентов: установка за 2 минуты, таблица правил, как делать whitelist, `# noslop`
 - [ ] (Опционально, позже) GitHub App + webhook-сервер: нужен только если хотим принимать оплату/управлять репозиториями централизованно; для MVP достаточно Action, код клиента не покидает его CI
@@ -144,5 +145,5 @@
 - Память проекта — этот файл (`AGENTS.md`), обновлять статус этапов после каждой сессии
 - Тесты: 67, запуск из папки проекта: `python -m unittest discover -s tests`
 - Файлы проекта: `analyzer.py` (ядро+CLI), `action.yml`, `tests/`, `samples/` (+`ai_corpus/`), `tools/measure.py`, `docs/`, `.github/workflows/`
-- Следующий шаг: Этап 2 — создать репозиторий на GitHub, тег v1, прогнать Action на реальном PR; затем README и комментарий-сводка в PR; затем Этап 3 (required status check)
+- Следующий шаг: Этап 2 — открыть PR из `test/bad-code`, проверить Action на GitHub; затем README и комментарий-сводка в PR; затем Этап 3 (required status check)
 

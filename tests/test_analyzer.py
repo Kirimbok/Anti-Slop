@@ -350,7 +350,7 @@ class NewRuleTests(unittest.TestCase):
 
 class GithubFormatTests(unittest.TestCase):
     def test_annotation_format(self):
-        findings = analyzer.analyze_source('q = "DELETE FROM users"\n', "app\\db.py")
+        findings = analyzer.analyze_source('q = "DELETE FROM users"\n', "app/db.py")
         out = analyzer.format_github(findings)
         self.assertTrue(out.startswith("::error file=app/db.py,line=1,title=Anti-Slop SLOP004"))
         self.assertNotIn("\n", out)
