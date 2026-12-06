@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: YOUR-ORG/anti-slop@v1
+      - uses: Kirimbok/Anti-Slop@v1
         with:
           fail-on: high
           warn-only: "false"

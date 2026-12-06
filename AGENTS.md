@@ -89,7 +89,7 @@
       - значения входов передаются через `env`, а не подстановкой в скрипт (защита от инъекций)
       - проверено: shell-скрипт из `action.yml` прогнан локально на «PR» (bare origin + ветка), старый код не флагается, новый — да, exit 1
       - YAML валиден (проверено через PyYAML); реальный запуск в GitHub Actions ещё НЕ делался
-- [x] Пример для клиента: `docs/antislop-workflow.example.yml` (uses: YOUR-ORG/anti-slop@v1 — заменить на реальный репозиторий)
+- [x] Пример для клиента: `docs/antislop-workflow.example.yml` (uses: Kirimbok/Anti-Slop@v1)
 - [x] CI самого проекта: `.github/workflows/test.yml` (unittest + self-check через `uses: ./`)
 - [ ] Создать публичный GitHub-репозиторий, запушить, поставить тег `v1`, прогнать Action на настоящем PR
 - [ ] Постинг комментария-сводки в PR (нужен `GITHUB_TOKEN`, `pull-requests: write`) — аннотации уже работают без токена
